@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyperOS UI Dashboard</title>
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1e293b;
+      --card: rgba(255, 255, 255, 0.12);
+      --card-active: #2563eb;
+      --border: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #1d4ed8 0%, var(--bg-1) 45%, #020617 100%);
+      color: var(--text);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      backdrop-filter: blur(18px);
+    }
+
+    .clock {
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .tile {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .tile:active {
+      transform: scale(0.98);
+    }
+
+    .tile.on {
+      background: var(--card-active);
+      border-color: rgba(147, 197, 253, 0.5);
+    }
+
+    .tile strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .tile span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .dock {
+      margin-top: auto;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 28px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+
+    .dock-btn {
+      padding: 10px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span>hyperOS---UI</span>
+    <span id="statusText">Offline Ready</span>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="clock" id="clock">--:--</div>
+      <p class="muted" id="dateLabel">Loading date...</p>
+      <p class="muted" style="margin-top: 12px;">Standalone Web UI Preview • Safe sandbox mode</p>
+    </section>
+
+    <section class="card">
+      <strong>Control Center</strong>
+      <div class="toggles">
+        <button class="tile on" data-tile="Wi-Fi">
+          <strong>Wi-Fi</strong>
+          <span>Connected</span>
+        </button>
+        <button class="tile" data-tile="Focus Mode">
+          <strong>Focus Mode</strong>
+          <span>Off</span>
+        </button>
+        <button class="tile on" data-tile="Battery Saver">
+          <strong>Battery Saver</strong>
+          <span>Balanced</span>
+        </button>
+        <button class="tile" data-tile="Night Tint">
+          <strong>Night Tint</strong>
+          <span>Off</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dock">
+    <button class="dock-btn" onclick="notify('Home')">Home</button>
+    <button class="dock-btn" onclick="notify('Notes')">Notes</button>
+    <button class="dock-btn" onclick="notify('Themes')">Themes</button>
+    <button class="dock-btn" onclick="notify('Settings')">Settings</button>
+  </nav>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      document.getElementById("dateLabel").textContent = now.toLocaleDateString([], {
+        weekday: "long",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    document.querySelectorAll(".tile").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("on");
+        const isOn = btn.classList.contains("on");
+        btn.querySelector("span").textContent = isOn ? "On" : "Off";
+        notify(`${btn.dataset.tile}: ${isOn ? "On" : "Off"}`);
+      });
+    });
+
+    function notify(msg) {
+      document.getElementById("statusText").textContent = msg;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
